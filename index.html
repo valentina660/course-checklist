@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Course July — Live Checklist</title>
+<style>
+  :root {
+    --bg:#F7F6F3;--surface:#FFFFFF;--border:#E4E2DC;--border-strong:#C8C5BC;
+    --text:#1A1916;--text-muted:#6B6860;--text-faint:#A09D96;--accent:#2C3E50;
+    --confirmed-bg:#D5F5E3;--confirmed-text:#1E6B3A;--confirmed-border:#A9DFBF;
+    --tocheck-bg:#FEF9E7;--tocheck-text:#8A5D0A;--tocheck-border:#F9E79F;
+    --missing-bg:#FADBD8;--missing-text:#7B2020;--missing-border:#F1948A;
+    --radius:8px;--radius-lg:12px;--font:'Inter',system-ui,sans-serif;
+  }
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;min-height:100vh;}
+
+  /* LOGIN */
+  #loginScreen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1rem;}
+  .login-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:2.5rem 2rem;width:100%;max-width:400px;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,.06);}
+  .login-card .logo{font-size:28px;margin-bottom:12px;}
+  .login-card h1{font-size:20px;font-weight:600;margin-bottom:6px;}
+  .login-card p{color:var(--text-muted);font-size:13px;margin-bottom:1.5rem;line-height:1.5;}
+  .login-card input{width:100%;padding:10px 14px;border:1px solid var(--border-strong);border-radius:var(--radius);font-size:14px;font-family:var(--font);margin-bottom:10px;outline:none;background:var(--bg);color:var(--text);}
+  .login-card input:focus{border-color:var(--accent);}
+  .btn-primary{width:100%;padding:10px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius);font-size:14px;font-weight:500;cursor:pointer;font-family:var(--font);transition:opacity .15s;}
+  .btn-primary:hover{opacity:.88;}
+
+  /* APP SHELL */
+  #app{display:none;max-width:900px;margin:0 auto;padding:1.5rem 1rem 5rem;}
+  header{display:flex;align-items:center;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap;}
+  header h1{font-size:17px;font-weight:600;flex:1;min-width:180px;}
+  .live-badge{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--text-muted);background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:3px 10px;}
+  .live-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .user-badge{font-size:12px;background:var(--surface);border:1px solid var(--border);border-radius:99px;padding:4px 12px;color:var(--text-muted);}
+  .btn-icon{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:6px 12px;cursor:pointer;font-size:12px;font-family:var(--font);color:var(--text-muted);transition:border-color .15s;}
+  .btn-icon:hover{border-color:var(--border-strong);color:var(--text);}
+
+  /* SETUP BOX */
+  .setup-box{background:#EFF6FF;border:1px solid #BFDBFE;border-radius:var(--radius-lg);padding:1.2rem 1.5rem;margin-bottom:1.5rem;font-size:13px;line-height:1.75;color:#1e3a5f;}
+  .setup-box strong{display:block;font-size:14px;margin-bottom:4px;}
+  .setup-box a{color:#2563eb;}
+  .setup-box code{background:#DBEAFE;padding:1px 6px;border-radius:4px;font-size:12px;font-family:monospace;}
+  .input-row{display:flex;gap:8px;margin-top:8px;}
+  .input-row input{flex:1;padding:7px 10px;border:1px solid #BFDBFE;border-radius:var(--radius);font-size:12px;font-family:monospace;background:#fff;color:#1e3a5f;outline:none;}
+  .input-row input:focus{border-color:#93C5FD;}
+  .btn-connect{background:#2563eb;color:#fff;border:none;border-radius:var(--radius);padding:7px 16px;font-size:12px;cursor:pointer;font-family:var(--font);white-space:nowrap;}
+  .btn-use-bin{background:#059669;color:#fff;border:none;border-radius:var(--radius);padding:7px 16px;font-size:12px;cursor:pointer;font-family:var(--font);white-space:nowrap;}
+  .divider{margin:10px 0 6px;font-size:12px;color:#4B5563;border-top:1px solid #BFDBFE;padding-top:10px;}
+
+  /* STATS */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1.5rem;}
+  .stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px;}
+  .stat .val{font-size:26px;font-weight:600;line-height:1;}
+  .stat .lbl{font-size:11px;color:var(--text-muted);margin-top:5px;text-transform:uppercase;letter-spacing:.04em;}
+
+  /* SECTIONS */
+  .section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);margin-bottom:12px;overflow:hidden;}
+  .section-header{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);background:#FAFAF8;}
+  .section-name{flex:1;font-size:13px;font-weight:500;border:none;background:transparent;font-family:var(--font);color:var(--text);outline:none;}
+  .btn-add-item{background:none;border:none;cursor:pointer;font-size:12px;color:#2563eb;font-family:var(--font);padding:3px 8px;border-radius:var(--radius);}
+  .btn-add-item:hover{background:#EFF6FF;}
+  .btn-del-sec{background:none;border:none;cursor:pointer;color:var(--text-faint);padding:3px 7px;border-radius:var(--radius);font-size:14px;}
+  .btn-del-sec:hover{color:var(--missing-text);background:var(--missing-bg);}
+
+  /* TABLE */
+  table{width:100%;border-collapse:collapse;}
+  th{font-size:11px;font-weight:500;color:var(--text-faint);text-align:left;padding:7px 12px;border-bottom:1px solid var(--border);text-transform:uppercase;letter-spacing:.04em;}
+  th.c{text-align:center;}
+  td{padding:7px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:#FAFAF8;}
+  .cell-in{width:100%;border:none;background:transparent;font-size:13px;font-family:var(--font);color:var(--text);outline:none;}
+  .cell-in::placeholder{color:var(--text-faint);}
+  .qty-in{width:58px;text-align:center;border:1px solid var(--border);border-radius:6px;padding:3px 5px;font-size:13px;font-family:var(--font);color:var(--text);background:var(--bg);outline:none;}
+  .qty-in:focus{border-color:var(--accent);}
+  .sbtn{border:1px solid;border-radius:99px;padding:4px 11px;font-size:11px;font-weight:500;cursor:pointer;font-family:var(--font);white-space:nowrap;transition:opacity .1s;}
+  .sbtn:hover{opacity:.8;}
+  .s-confirmed{background:var(--confirmed-bg);color:var(--confirmed-text);border-color:var(--confirmed-border);}
+  .s-tocheck{background:var(--tocheck-bg);color:var(--tocheck-text);border-color:var(--tocheck-border);}
+  .s-missing{background:var(--missing-bg);color:var(--missing-text);border-color:var(--missing-border);}
+  .dbtn{background:none;border:none;cursor:pointer;color:var(--text-faint);font-size:15px;padding:2px 6px;border-radius:5px;}
+  .dbtn:hover{color:var(--missing-text);background:var(--missing-bg);}
+
+  /* SHARE BOX */
+  .share-box{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:var(--radius-lg);padding:14px 18px;margin-top:1rem;font-size:13px;color:#14532d;line-height:1.7;}
+  .share-box code{background:#DCFCE7;padding:2px 10px;border-radius:4px;font-family:monospace;font-size:13px;user-select:all;cursor:pointer;border:1px solid #86EFAC;}
+  .share-box .copy-hint{font-size:11px;color:#166534;margin-top:4px;}
+
+  /* FOOTER */
+  .footer{display:flex;align-items:center;gap:10px;margin-top:1.5rem;flex-wrap:wrap;}
+  .sync-msg{margin-left:auto;font-size:11px;color:var(--text-faint);}
+
+  @media(max-width:600px){
+    .col-comment{display:none;}
+    th.hide-m{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="logo">📋</div>
+    <h1>Course July — Checklist</h1>
+    <p>Shared live checklist for the Sydney Education Centre course.<br>Enter your name to get started.</p>
+    <input type="text" id="nameInput" placeholder="Your name (e.g. Valentina)" maxlength="24" autocomplete="off">
+    <button class="btn-primary" onclick="enterApp()">Enter →</button>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+
+  <!-- SETUP -->
+  <div id="setupBox" class="setup-box" style="display:none;">
+    <strong>⚙️ Connect to JSONBin — one-time setup</strong>
+    JSONBin is a free service that stores your checklist online so everyone sees the same data.<br><br>
+    <b>Step 1</b> — Go to <a href="https://jsonbin.io" target="_blank">jsonbin.io</a> → Sign up free → Dashboard → <b>API Keys</b> → copy your <code>Secret Key</code>
+    <div class="input-row">
+      <input type="text" id="apiKeyInput" placeholder="$2a$10$...your secret key...">
+      <button class="btn-connect" onclick="saveApiKey()">Connect</button>
+    </div>
+    <div class="divider">Already have a Bin ID? Paste it here to join your team's checklist:</div>
+    <div class="input-row">
+      <input type="text" id="binIdInput" placeholder="Bin ID (e.g. 64abc123...)">
+      <button class="btn-use-bin" onclick="saveBinId()">Use this Bin</button>
+    </div>
+  </div>
+
+  <header>
+    <h1>Course July — live checklist</h1>
+    <div class="live-badge"><span class="live-dot"></span> Live</div>
+    <div class="user-badge">👤 <span id="userLabel"></span></div>
+    <button class="btn-icon" onclick="toggleSetup()">⚙️ Setup</button>
+    <button class="btn-icon" onclick="syncNow()">↻ Sync</button>
+  </header>
+
+  <div class="stats">
+    <div class="stat"><div class="val" id="statTotal">0</div><div class="lbl">Total items</div></div>
+    <div class="stat"><div class="val" style="color:#1E6B3A" id="statOk">0</div><div class="lbl">Confirmed ✅</div></div>
+    <div class="stat"><div class="val" style="color:#8A5D0A" id="statPending">0</div><div class="lbl">To check / missing</div></div>
+  </div>
+
+  <div id="sectionsContainer"></div>
+
+  <div id="shareBox" class="share-box" style="display:none;">
+    ✅ <strong>Checklist created!</strong> Share this Bin ID with your team — each person pastes it in Setup → "Use this Bin":<br><br>
+    <code id="shareBinId" onclick="copyBinId()"></code>
+    <div class="copy-hint">Click to copy</div>
+  </div>
+
+  <div class="footer">
+    <button class="btn-icon" onclick="addSection()">+ Add section</button>
+    <span class="sync-msg" id="syncMsg">—</span>
+  </div>
+</div>
+
+<script>
+const BIN_ID_KEY='cj_bin_id', API_KEY_KEY='cj_api_key', USER_KEY='cj_user', LOCAL_KEY='cj_local';
+let currentUser='', apiKey='', binId='', state={sections:[]}, saveTimer=null;
+
+const defaultState={sections:[
+  {id:'s1',name:'🔧 Tools',items:[
+    {id:'i1a',name:'',qty:'',status:'tocheck',comment:''},
+    {id:'i1b',name:'',qty:'',status:'tocheck',comment:''},
+    {id:'i1c',name:'',qty:'',status:'tocheck',comment:''},
+  ]},
+  {id:'s2',name:'🧱 Zirconia blanks',items:[
+    {id:'i4',name:'Prettau 3 Dispersive B1 95×25',qty:'10',status:'confirmed',comment:'6-elem structure, 1 sintered + 1 grezzo'},
+  ]},
+  {id:'s3',name:'🗂️ Milling files',items:[
+    {id:'i5',name:'File – 6-element zirconia structure',qty:'',status:'tocheck',comment:''},
+    {id:'i6',name:'File – 2-element composite structure',qty:'',status:'tocheck',comment:''},
+  ]},
+  {id:'s4',name:'🔬 Ceramics & glazing',items:[
+    {id:'i7',name:'Glass ceramic plates',qty:'',status:'confirmed',comment:'Already available'},
+    {id:'i8',name:'3D stains',qty:'',status:'tocheck',comment:'Specify colors/shades'},
+    {id:'i9',name:'Glaze',qty:'',status:'tocheck',comment:''},
+    {id:'i10',name:'Fresco ceramics',qty:'',status:'tocheck',comment:''},
+  ]},
+  {id:'s5',name:'🎨 Color liquids & composites',items:[
+    {id:'i11',name:'Color liquid boosts',qty:'',status:'tocheck',comment:'Specify which colors are needed'},
+    {id:'i12',name:'Composites',qty:'',status:'tocheck',comment:'Add type/shade details'},
+  ]},
+]};
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5);}
+function sc(s){return s==='confirmed'?'s-confirmed':s==='missing'?'s-missing':'s-tocheck';}
+function sl(s){return s==='confirmed'?'✅ Confirmed':s==='missing'?'❌ Missing':'⚠️ To check';}
+function ns(s){return s==='tocheck'?'confirmed':s==='confirmed'?'missing':'tocheck';}
+function esc(s){return(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
+function setSyncMsg(m){document.getElementById('syncMsg').textContent=m;}
+
+function enterApp(){
+  const n=document.getElementById('nameInput').value.trim();
+  if(!n){document.getElementById('nameInput').focus();return;}
+  currentUser=n;
+  localStorage.setItem(USER_KEY,n);
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('app').style.display='block';
+  document.getElementById('userLabel').textContent=n;
+  apiKey=localStorage.getItem(API_KEY_KEY)||'';
+  binId=localStorage.getItem(BIN_ID_KEY)||'';
+  if(!apiKey)document.getElementById('setupBox').style.display='block';
+  loadData();
+}
+
+function toggleSetup(){
+  const b=document.getElementById('setupBox');
+  b.style.display=b.style.display==='none'?'block':'none';
+}
+
+function saveApiKey(){
+  const k=document.getElementById('apiKeyInput').value.trim();
+  if(!k)return;
+  apiKey=k;
+  localStorage.setItem(API_KEY_KEY,k);
+  document.getElementById('setupBox').style.display='none';
+  saveData();
+}
+
+function saveBinId(){
+  const b=document.getElementById('binIdInput').value.trim();
+  if(!b)return;
+  binId=b;
+  localStorage.setItem(BIN_ID_KEY,b);
+  document.getElementById('setupBox').style.display='none';
+  loadData();
+}
+
+function copyBinId(){
+  const id=document.getElementById('shareBinId').textContent;
+  navigator.clipboard.writeText(id).then(()=>{
+    document.querySelector('.copy-hint').textContent='✓ Copied!';
+    setTimeout(()=>document.querySelector('.copy-hint').textContent='Click to copy',2000);
+  });
+}
+
+function render(){
+  const c=document.getElementById('sectionsContainer');
+  c.innerHTML='';
+  let total=0,ok=0,pending=0;
+  state.sections.forEach(sec=>{
+    total+=sec.items.length;
+    ok+=sec.items.filter(i=>i.status==='confirmed').length;
+    pending+=sec.items.filter(i=>i.status!=='confirmed').length;
+    const d=document.createElement('div');
+    d.className='section';
+    d.innerHTML=`
+      <div class="section-header">
+        <input class="section-name" value="${esc(sec.name)}" placeholder="Section name"
+          onchange="updSec('${sec.id}',this.value)">
+        <button class="btn-add-item" onclick="addItem('${sec.id}')">+ Add item</button>
+        <button class="btn-del-sec" onclick="delSec('${sec.id}')" title="Delete section">✕</button>
+      </div>
+      <table>
+        <thead><tr>
+          <th style="width:36%">Item</th>
+          <th class="c" style="width:9%">Qty</th>
+          <th class="c" style="width:17%">Status</th>
+          <th class="hide-m" style="width:32%">Notes / comment</th>
+          <th style="width:6%"></th>
+        </tr></thead>
+        <tbody>
+          ${sec.items.map(it=>`<tr>
+            <td><input class="cell-in" value="${esc(it.name)}" placeholder="Item name…"
+              onchange="updItem('${sec.id}','${it.id}','name',this.value)"></td>
+            <td><input class="qty-in" value="${esc(it.qty)}" placeholder="—"
+              onchange="updItem('${sec.id}','${it.id}','qty',this.value)"></td>
+            <td style="text-align:center">
+              <button class="sbtn ${sc(it.status)}" onclick="cycleS('${sec.id}','${it.id}')">${sl(it.status)}</button>
+            </td>
+            <td class="hide-m"><input class="cell-in" value="${esc(it.comment)}" placeholder="Add a note…"
+              onchange="updItem('${sec.id}','${it.id}','comment',this.value)"></td>
+            <td><button class="dbtn" onclick="delItem('${sec.id}','${it.id}')" title="Delete row">✕</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`;
+    c.appendChild(d);
+  });
+  document.getElementById('statTotal').textContent=total;
+  document.getElementById('statOk').textContent=ok;
+  document.getElementById('statPending').textContent=pending;
+}
+
+function updSec(sid,v){const s=state.sections.find(s=>s.id===sid);if(s){s.name=v;scheduleSave();}}
+function updItem(sid,iid,f,v){
+  const s=state.sections.find(s=>s.id===sid);if(!s)return;
+  const i=s.items.find(i=>i.id===iid);if(i){i[f]=v;scheduleSave();}
+}
+function cycleS(sid,iid){
+  const s=state.sections.find(s=>s.id===sid);if(!s)return;
+  const i=s.items.find(i=>i.id===iid);if(i){i.status=ns(i.status);scheduleSave();render();}
+}
+function delItem(sid,iid){
+  const s=state.sections.find(s=>s.id===sid);
+  if(s){s.items=s.items.filter(i=>i.id!==iid);scheduleSave();render();}
+}
+function delSec(sid){
+  if(!confirm('Delete this section and all its items?'))return;
+  state.sections=state.sections.filter(s=>s.id!==sid);scheduleSave();render();
+}
+function addItem(sid){
+  const s=state.sections.find(s=>s.id===sid);
+  if(s){s.items.push({id:uid(),name:'',qty:'',status:'tocheck',comment:''});scheduleSave();render();}
+}
+function addSection(){
+  state.sections.push({id:uid(),name:'📦 New section',items:[]});scheduleSave();render();
+}
+
+function scheduleSave(){
+  clearTimeout(saveTimer);setSyncMsg('Saving…');
+  saveTimer=setTimeout(saveData,900);
+}
+
+async function saveData(){
+  localStorage.setItem(LOCAL_KEY,JSON.stringify(state));
+  if(!apiKey){setSyncMsg('Saved locally — add API key to sync online');return;}
+  try{
+    const body=JSON.stringify({...state,lastEditor:currentUser,lastTime:new Date().toLocaleTimeString()});
+    let url,method;
+    const headers={'Content-Type':'application/json','X-Master-Key':apiKey,'X-Bin-Versioning':'false'};
+    if(!binId){
+      url='https://api.jsonbin.io/v3/b';
+      headers['X-Bin-Name']='CourseJulyChecklist';
+      headers['X-Bin-Private']='false';
+      method='POST';
+    } else {
+      url=`https://api.jsonbin.io/v3/b/${binId}`;
+      method='PUT';
+    }
+    const res=await fetch(url,{method,headers,body});
+    const data=await res.json();
+    if(!binId&&data.metadata&&data.metadata.id){
+      binId=data.metadata.id;
+      localStorage.setItem(BIN_ID_KEY,binId);
+      document.getElementById('shareBinId').textContent=binId;
+      document.getElementById('shareBox').style.display='block';
+      setSyncMsg('✓ Created — share the Bin ID with your team');
+    } else {
+      setSyncMsg(`✓ Saved by ${currentUser} · ${new Date().toLocaleTimeString()}`);
+    }
+  }catch(e){
+    setSyncMsg('⚠ Save error — check your API key');
+  }
+}
+
+async function loadData(){
+  if(!apiKey||!binId){loadLocal();return;}
+  setSyncMsg('Syncing…');
+  try{
+    const res=await fetch(`https://api.jsonbin.io/v3/b/${binId}/latest`,{
+      headers:{'X-Master-Key':apiKey}
+    });
+    const data=await res.json();
+    if(data.record&&data.record.sections){
+      state=data.record;
+      setSyncMsg(`Last edit: ${state.lastEditor||'—'} · ${state.lastTime||'—'}`);
+    } else loadLocal();
+  }catch(e){loadLocal();}
+  render();
+}
+
+function loadLocal(){
+  const l=localStorage.getItem(LOCAL_KEY);
+  if(l){try{state=JSON.parse(l);setSyncMsg('Loaded from cache');}
+  catch(e){state=JSON.parse(JSON.stringify(defaultState));setSyncMsg('New checklist');}}
+  else{state=JSON.parse(JSON.stringify(defaultState));setSyncMsg('New checklist');}
+  render();
+}
+
+async function syncNow(){await loadData();}
+setInterval(syncNow,15000);
+
+document.addEventListener('DOMContentLoaded',()=>{
+  const saved=localStorage.getItem(USER_KEY);
+  if(saved)document.getElementById('nameInput').value=saved;
+  document.getElementById('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')enterApp();});
+});
+</script>
+</body>
+</html>
